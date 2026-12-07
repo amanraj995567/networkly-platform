@@ -60,6 +60,12 @@
 		</dependency>
 
 
+		<!-- BCrypt password hashing (crypto module only, no security filter chain) -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
+		</dependency>
+
 		<!-- JWT API -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
