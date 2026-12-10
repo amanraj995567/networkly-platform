@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Services use server.servlet.context-path (/users, /posts, /connections),
+            # so StripPrefix=2 turns /api/v1/users/** into /users/**
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/v1/users/**
+              filters:
+                - AuthenticationFilter
+                - StripPrefix=2
+            - id: posts-service
+              uri: lb://POSTS-SERVICE
+              predicates:
+                - Path=/api/v1/posts/**
+              filters:
+                - AuthenticationFilter
+                - StripPrefix=2
+            - id: connection-service
+              uri: lb://CONNECTION-SERVICE
+              predicates:
+                - Path=/api/v1/connections/**
+              filters:
+                - AuthenticationFilter
+                - StripPrefix=2
+
+server:
+  port: 9091
+
+# Must match user-service's jwt.secretKey (min 32 chars); override via JWT_SECRET_KEY outside local dev
+jwt:
+  secretKey: ${JWT_SECRET_KEY:change-me-local-dev-secret-key-at-least-32-chars}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8088/eureka/
