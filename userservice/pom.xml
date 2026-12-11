@@ -60,6 +60,11 @@
 			<version>3.2.4</version>
 		</dependency>
 
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+		</dependency>
+
 
 		<!-- BCrypt password hashing (crypto module only, no security filter chain) -->
 		<dependency>
