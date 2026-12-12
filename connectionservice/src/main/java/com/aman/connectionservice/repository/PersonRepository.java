@@ -10,9 +10,9 @@ import java.util.Optional;
 
 public interface PersonRepository extends Neo4jRepository<Person, Long> {
 
-    Optional<Person> findByUserid(String userId);
+    Optional<Person> findByUserId(Long userId);
     @Query("""
-        MATCH (a:User {userId: $userId})-[:CONNECTED_TO]->(b:User)
+        MATCH (a:Person {userId: $userId})-[:CONNECTED_TO]->(b:Person)
         RETURN b
         """)
     List<Person> getFirstDegreeConnections(@Param("userId") Long userId);

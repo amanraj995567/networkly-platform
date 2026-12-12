@@ -1,9 +1,12 @@
 package com.aman.postservice.service;
 
 
+import com.aman.postservice.client.ConnectionServiceClient;
+import com.aman.postservice.dto.PersonDto;
 import com.aman.postservice.dto.PostCreateRequestDto;
 import com.aman.postservice.dto.PostDto;
 import com.aman.postservice.entity.Post;
+import com.aman.postservice.event.PostCreated;
 import com.aman.postservice.exception.BadRequestException;
 import com.aman.postservice.exception.ResourceNotFoundException;
 import com.aman.postservice.repository.PostLikeRepository;
@@ -11,6 +14,7 @@ import com.aman.postservice.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +28,9 @@ public class PostService {
     private final PostRepository postRepository;
     private final PostLikeRepository postLikeRepository;
     private final ModelMapper modelMapper;
+    private final ConnectionServiceClient connectionServiceClient;
+    private final KafkaTemplate<Long, PostCreated> postCreatedKafkaTemplate;
+
 
     @Transactional
     public PostDto createPost(PostCreateRequestDto postCreateRequestDto, Long userId) {
@@ -31,6 +38,19 @@ public class PostService {
         Post post = modelMapper.map(postCreateRequestDto, Post.class);
         post.setUserId(userId);
         post = postRepository.save(post);
+
+        // we have to fetch its first degree connection of this userId  to send events
+       List<PersonDto> personDtoList = connectionServiceClient.getFirstDegreeConnections(userId);
+
+       for(PersonDto personDto : personDtoList){
+           PostCreated postCreated = PostCreated.builder()
+                   .postId(post.getId())
+                   .content(post.getContent())
+                   .ownerUserId(userId)
+                   .userId(personDto.getUserId())
+                   .build();
+           postCreatedKafkaTemplate.send("post_create_topic", postCreated);
+       }
         return modelMapper.map(post, PostDto.class);
     }
 

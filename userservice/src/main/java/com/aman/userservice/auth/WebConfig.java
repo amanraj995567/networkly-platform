@@ -9,6 +9,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new RequestIntercepter());
+        // Paths are relative to the /users context path; auth endpoints are public
+        registry.addInterceptor(new RequestIntercepter())
+                .excludePathPatterns("/auth/**");
     }
 }

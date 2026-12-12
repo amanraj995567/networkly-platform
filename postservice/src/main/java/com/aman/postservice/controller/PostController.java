@@ -1,6 +1,6 @@
 package com.aman.postservice.controller;
 
-
+import com.aman.postservice.auth.AuthContextHolder;
 import com.aman.postservice.dto.PostCreateRequestDto;
 import com.aman.postservice.dto.PostDto;
 import com.aman.postservice.service.PostService;
@@ -17,15 +17,12 @@ import java.util.List;
 @RequestMapping("/core")
 public class PostController {
 
-    // TODO: replace with the authenticated user's id once auth (userservice / gateway) is in place
-    private static final Long CURRENT_USER_ID = 1L;
-
     private final PostService postService;
 
     // create post
     @PostMapping
     public ResponseEntity<PostDto> createPost(@Valid @RequestBody PostCreateRequestDto postCreateRequestDto) {
-        PostDto postDto = postService.createPost(postCreateRequestDto, CURRENT_USER_ID);
+        PostDto postDto = postService.createPost(postCreateRequestDto, AuthContextHolder.requireUserId());
         return new ResponseEntity<>(postDto, HttpStatus.CREATED);
     }
 
@@ -45,13 +42,13 @@ public class PostController {
     @PutMapping("/{postId}")
     public ResponseEntity<PostDto> updatePost(@PathVariable Long postId,
                                               @Valid @RequestBody PostCreateRequestDto updateRequest) {
-        return ResponseEntity.ok(postService.updatePost(postId, updateRequest, CURRENT_USER_ID));
+        return ResponseEntity.ok(postService.updatePost(postId, updateRequest, AuthContextHolder.requireUserId()));
     }
 
     // delete post
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> deletePost(@PathVariable Long postId) {
-        postService.deletePost(postId, CURRENT_USER_ID);
+        postService.deletePost(postId, AuthContextHolder.requireUserId());
         return ResponseEntity.noContent().build();
     }
 }

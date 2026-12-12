@@ -1,7 +1,10 @@
 package com.aman.postservice.service;
 
+import com.aman.postservice.client.ConnectionServiceClient;
+import com.aman.postservice.dto.PersonDto;
 import com.aman.postservice.dto.PostLikeDto;
 import com.aman.postservice.entity.PostLike;
+import com.aman.postservice.event.PostLiked;
 import com.aman.postservice.exception.BadRequestException;
 import com.aman.postservice.exception.ResourceNotFoundException;
 import com.aman.postservice.repository.PostLikeRepository;
@@ -9,6 +12,7 @@ import com.aman.postservice.repository.PostRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,8 @@ public class PostLikeService {
     private final PostLikeRepository postLikeRepository;
     private final PostRepository postRepository;
     private final ModelMapper modelMapper;
+    private final KafkaTemplate<Long, PostLiked> postLikedKafkaTemplate;
+    private final ConnectionServiceClient connectionServiceClient;
 
     @Transactional
     public void likePost(Long postId, Long userId) {
@@ -36,6 +42,17 @@ public class PostLikeService {
         postLike.setPostId(postId);
         postLike.setUserId(userId);
         postLikeRepository.save(postLike);
+
+        // notify all first-degree connections of the user who liked the post
+        List<PersonDto> connections = connectionServiceClient.getFirstDegreeConnections(userId);
+        for (PersonDto connection : connections) {
+            PostLiked event = PostLiked.builder()
+                    .postId(postId)
+                    .likedByUserId(userId)
+                    .ownerUserId(connection.getUserId())
+                    .build();
+            postLikedKafkaTemplate.send("post_liked_topic", event);
+        }
     }
 
     @Transactional

@@ -1,6 +1,6 @@
 package com.aman.postservice.controller;
 
-
+import com.aman.postservice.auth.AuthContextHolder;
 import com.aman.postservice.dto.PostLikeDto;
 import com.aman.postservice.service.PostLikeService;
 import lombok.RequiredArgsConstructor;
@@ -15,22 +15,19 @@ import java.util.Map;
 @RestController
 public class PostLikesController {
 
-    // TODO: replace with the authenticated user's id once auth (userservice / gateway) is in place
-    private static final Long CURRENT_USER_ID = 1L;
-
     private final PostLikeService postLikeService;
 
     // like a post
     @PostMapping("/{postId}")
     public ResponseEntity<Void> likePost(@PathVariable Long postId) {
-        postLikeService.likePost(postId, CURRENT_USER_ID);
+        postLikeService.likePost(postId, AuthContextHolder.requireUserId());
         return ResponseEntity.noContent().build();
     }
 
     // unlike a post
     @DeleteMapping("/{postId}")
     public ResponseEntity<Void> unlikePost(@PathVariable Long postId) {
-        postLikeService.unlikePost(postId, CURRENT_USER_ID);
+        postLikeService.unlikePost(postId, AuthContextHolder.requireUserId());
         return ResponseEntity.noContent().build();
     }
 
@@ -49,6 +46,7 @@ public class PostLikesController {
     // has the current user liked this post
     @GetMapping("/{postId}/me")
     public ResponseEntity<Map<String, Object>> isLikedByCurrentUser(@PathVariable Long postId) {
-        return ResponseEntity.ok(Map.of("postId", postId, "liked", postLikeService.isLikedByUser(postId, CURRENT_USER_ID)));
+        boolean liked = postLikeService.isLikedByUser(postId, AuthContextHolder.requireUserId());
+        return ResponseEntity.ok(Map.of("postId", postId, "liked", liked));
     }
 }

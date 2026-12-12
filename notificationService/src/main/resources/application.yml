@@ -1,7 +1,7 @@
 
 spring:
   kafka:
-    bootstrap-servers: localhost:3035
+    bootstrap-servers: localhost:9092
     consumer:
       group-id: ${spring.application.name}
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
