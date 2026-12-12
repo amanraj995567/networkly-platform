@@ -15,10 +15,10 @@ public class UploaderConfig {
     @Value("${cloudinary.cloud.name}")
     private String cloudName;
 
-    @Value("${cloudinary.api-key}")
+    @Value("${cloudinary.cloud.api-key}")
     private String apiKey;
 
-    @Value("${cloudinary.api-secret}")
+    @Value("${cloudinary.cloud.api-secret}")
     private String apiSecret;
 
     @Bean
