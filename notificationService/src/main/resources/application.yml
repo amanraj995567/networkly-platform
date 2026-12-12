@@ -8,5 +8,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "com.aman.*"
+        # postservice sends its own class names in the type header; map them to this service's event classes
+        spring.json.type.mapping: "com.aman.postservice.event.PostCreated:com.aman.notificationService.event.PostCreated,com.aman.postservice.event.PostLiked:com.aman.notificationService.event.PostLiked"
 
 
