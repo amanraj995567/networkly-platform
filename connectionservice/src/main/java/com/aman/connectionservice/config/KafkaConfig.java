@@ -15,6 +15,9 @@ public class KafkaConfig {
         return new NewTopic(CONNECTION_REQUEST_TOPIC, 3, (short) 1);
     }
 
+
+
+
     @Bean
     public NewTopic connectionAcceptTopic() {
         return new NewTopic(CONNECTION_ACCEPT_TOPIC, 3, (short) 1);
