@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connection-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: connection-service
+  template:
+    metadata:
+      labels:
+        app: connection-service
+    spec:
+      containers:
+      - name: connection-service
+        image: amansingh9955/connection-service:0.0.1-SNAPSHOT
+        resources:
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+        ports:
+        - containerPort: 2023
+        env:
+          - name: SPRING_PROFILES_ACTIVE
+            value: k8s
+          # application-k8s.properties builds bolt://${CONNECTIONS_DB_NAME}:7687, so this is the host
+          - name: CONNECTIONS_DB_NAME
+            value: connections-db
+          - name: CONNECTIONS_DB_USERNAME
+            value: neo4j
+          - name: CONNECTIONS_DB_PASSWORD
+            value: password
+        startupProbe:
+          tcpSocket:
+            port: 2023
+          periodSeconds: 5
+          failureThreshold: 36
+        livenessProbe:
+          tcpSocket:
+            port: 2023
+          periodSeconds: 10
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: connection-service
+spec:
+  selector:
+    app: connection-service
+  ports:
+  - port: 80
+    targetPort: 2023
