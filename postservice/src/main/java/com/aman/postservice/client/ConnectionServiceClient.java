@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
-@FeignClient(name = "connection-service", path = "/connections")
+// url is empty locally (Eureka load-balancing by name); set CONNECTION_SERVICE_URI in k8s where Eureka is off
+@FeignClient(name = "connection-service", url = "${CONNECTION_SERVICE_URI:}", path = "/connections")
 public interface ConnectionServiceClient {
 
     @GetMapping("/core/{userId}/first-degree")
